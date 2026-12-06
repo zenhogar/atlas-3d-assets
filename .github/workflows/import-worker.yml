@@ -1,0 +1,21 @@
+name: Importar operario 3D
+on:
+  push:
+    paths:
+      - ".github/workflows/import-worker.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p models
+          curl -fL --retry 3 --max-time 200 https://grab3d.com/dl/construction-worker-rigged/construction-worker-rigged.glb -o models/construction-worker-rigged.glb
+          python -c 'import struct,os; p="models/construction-worker-rigged.glb"; assert struct.unpack("<4sII",open(p,"rb").read(12))==(b"glTF",2,os.path.getsize(p))'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models
+          git diff --cached --quiet || (git commit -m "Importar modelo CC0" && git push)
